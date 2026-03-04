@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#V#",
+    "#D#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:chain"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "V": {
+      "item": "minecraft:trial_key"
+    }
+  },
+  "result": {
+    "id": "minecraft:vault",
+    "count": 1
+  }
+}
