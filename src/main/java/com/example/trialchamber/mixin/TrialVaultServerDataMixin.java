@@ -2,8 +2,8 @@ package com.example.trialchamber.mixin;
 
 import com.example.trialchamber.TrialVaultServerDataAccess;
 import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
-import net.minecraft.block.vault.VaultServerData;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.vault.VaultServerData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,17 +46,17 @@ public class TrialVaultServerDataMixin implements TrialVaultServerDataAccess {
     }
 
     // Mencegah pemain ditandai sebagai sudah diberi hadiah
-    @Redirect(method = "markPlayerAsRewarded", at = @At(value = "INVOKE", target = "Ljava/util/Set;add(Ljava/lang/Object;)Z"))
+    @Redirect(method = "addToRewardedPlayers", at = @At(value = "INVOKE", target = "Ljava/util/Set;add(Ljava/lang/Object;)Z"))
     public <E> boolean preventRewardMarking(Set instance, E e) {
         return false;
     }
 
     // Menambahkan cooldown setelah vault dibuka
-    @Inject(method = "markPlayerAsRewarded", at = @At("RETURN"))
-    public void addPlayerCooldown(PlayerEntity player, CallbackInfo ci) {
+    @Inject(method = "addToRewardedPlayers", at = @At("RETURN"))
+    public void addPlayerCooldown(Player player, CallbackInfo ci) {
         // Set cooldown berdasarkan konfigurasi
         long cooldownTicks = CONFIG.getCooldownTicks();
-        long cooldownEndTime = player.getEntityWorld().getTime() + cooldownTicks;
-        trialrestock$playerCooldowns.put(player.getUuid(), cooldownEndTime);
+        long cooldownEndTime = player.level().getGameTime() + cooldownTicks;
+        trialrestock$playerCooldowns.put(player.getUUID(), cooldownEndTime);
     }
 }
