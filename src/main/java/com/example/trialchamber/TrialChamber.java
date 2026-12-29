@@ -3,16 +3,16 @@ package com.example.trialchamber;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.block.Blocks;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ToolComponent;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,34 +55,34 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
 
         // Intercept block attack attempts
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
-            if (world.getBlockState(pos).isOf(Blocks.TRIAL_SPAWNER) ||
-                    world.getBlockState(pos).isOf(Blocks.VAULT)) {
+            if (world.getBlockState(pos).is(Blocks.TRIAL_SPAWNER) ||
+                    world.getBlockState(pos).is(Blocks.VAULT)) {
                 // Allow creative mode to bypass tool checks
                 if (player.isCreative()) {
-                    return ActionResult.PASS;
+                    return InteractionResult.PASS;
                 }
 
-                ItemStack heldItem = player.getMainHandStack();
+                ItemStack heldItem = player.getMainHandItem();
                 if (!isValidPickaxe(heldItem)) {
                     LOGGER.info("Blocking attack on {} with invalid tool: {}",
                             world.getBlockState(pos).getBlock().getName().getString(),
                             heldItem.getItem().toString());
-                    return ActionResult.FAIL;
+                    return InteractionResult.FAIL;
                 }
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
 
         // Handle block break events - BEFORE
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
-            if (state.isOf(Blocks.TRIAL_SPAWNER) ||
-                    state.isOf(Blocks.VAULT)) {
+            if (state.is(Blocks.TRIAL_SPAWNER) ||
+                    state.is(Blocks.VAULT)) {
                 // Allow creative mode
                 if (player.isCreative()) {
                     return true;
                 }
 
-                ItemStack heldItem = player.getMainHandStack();
+                ItemStack heldItem = player.getMainHandItem();
                 boolean hasValidPickaxe = isValidPickaxe(heldItem);
 
                 LOGGER.info("Player {} trying to break {} with {}, valid: {}",
@@ -107,13 +107,13 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
                 return;
             }
 
-            ItemStack heldItem = player.getMainHandStack();
+            ItemStack heldItem = player.getMainHandItem();
             if (isValidPickaxe(heldItem)) {
-                if (state.isOf(Blocks.TRIAL_SPAWNER)) {
+                if (state.is(Blocks.TRIAL_SPAWNER)) {
                     // Drop only the trial spawner block (no spawn eggs)
                     dropItem(world, pos, new ItemStack(Items.TRIAL_SPAWNER));
                     LOGGER.info("Trial Spawner broken and dropped with {}", heldItem.getItem().toString());
-                } else if (state.isOf(Blocks.VAULT)) {
+                } else if (state.is(Blocks.VAULT)) {
                     dropItem(world, pos, new ItemStack(Items.VAULT));
                     LOGGER.info("Ominous Vault broken and dropped with {}", heldItem.getItem().toString());
                 }
@@ -166,22 +166,22 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
         }
     }
 
-    private void dropItem(World world, BlockPos pos, ItemStack itemStack) {
-        if (!world.isClient()) {
+    private void dropItem(Level world, BlockPos pos, ItemStack itemStack) {
+        if (!world.isClientSide()) {
             ItemEntity itemEntity = new ItemEntity(world,
                     pos.getX() + 0.5,
                     pos.getY() + 0.5,
                     pos.getZ() + 0.5,
                     itemStack);
-            itemEntity.setPickupDelay(10);
-            world.spawnEntity(itemEntity);
+            itemEntity.setPickUpDelay(10);
+            world.addFreshEntity(itemEntity);
         }
     }
 
     /**
      * Memeriksa apakah ItemStack adalah pickaxe yang valid.
      * Method ini mendukung pickaxe vanilla dan pickaxe dari mod lain.
-     * Kompatibel dengan Minecraft 1.21.5 yang menggunakan Data Components.
+     * Kompatibel dengan Minecraft 26.1 yang menggunakan Data Components.
      *
      * @param itemStack ItemStack yang akan diperiksa
      * @return true jika item adalah pickaxe yang valid
@@ -193,13 +193,13 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
 
         // Method 1: Cek menggunakan item tag (cara paling kompatibel dengan mod lain)
         // Tag #minecraft:pickaxes digunakan oleh vanilla dan mod lain
-        if (itemStack.isIn(ItemTags.PICKAXES)) {
+        if (itemStack.is(ItemTags.PICKAXES)) {
             return true;
         }
 
         // Method 2: Cek menggunakan Tool Component (1.21.5+ data component system)
         // Pickaxe memiliki tool component dengan mining speed > 0
-        ToolComponent toolComponent = itemStack.get(DataComponentTypes.TOOL);
+        Tool toolComponent = itemStack.get(DataComponents.TOOL);
         if (toolComponent != null) {
             // Cek apakah item memiliki mining speed untuk pickaxe-mineable blocks
             // Jika default mining speed > 1.0, kemungkinan besar ini adalah pickaxe
@@ -209,11 +209,11 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
         }
 
         // Method 3: Fallback untuk pickaxe vanilla (untuk kompatibilitas penuh)
-        return itemStack.isOf(Items.WOODEN_PICKAXE) ||
-                itemStack.isOf(Items.STONE_PICKAXE) ||
-                itemStack.isOf(Items.IRON_PICKAXE) ||
-                itemStack.isOf(Items.GOLDEN_PICKAXE) ||
-                itemStack.isOf(Items.DIAMOND_PICKAXE) ||
-                itemStack.isOf(Items.NETHERITE_PICKAXE);
+        return itemStack.is(Items.WOODEN_PICKAXE) ||
+                itemStack.is(Items.STONE_PICKAXE) ||
+                itemStack.is(Items.IRON_PICKAXE) ||
+                itemStack.is(Items.GOLDEN_PICKAXE) ||
+                itemStack.is(Items.DIAMOND_PICKAXE) ||
+                itemStack.is(Items.NETHERITE_PICKAXE);
     }
 }

@@ -1,33 +1,33 @@
 package com.example.trialchamber.mixin;
 
 import com.example.trialchamber.TrialChamber;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(AbstractBlock.class)
+@Mixin(BlockBehaviour.class)
 public class BlockHardnessMixin {
-    @Inject(method = "calcBlockBreakingDelta(Lnet/minecraft/block/BlockState;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)F",
+    @Inject(method = "getDestroyProgress(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F",
             at = @At("HEAD"),
             cancellable = true)
-    private void modifyBreakingDelta(BlockState state, PlayerEntity player, BlockView world, BlockPos pos, CallbackInfoReturnable<Float> cir) {
-        if (state.isOf(Blocks.VAULT) || state.isOf(Blocks.TRIAL_SPAWNER)) {
-            float hardness = state.isOf(Blocks.VAULT) ? TrialChamber.VAULT_HARDNESS : TrialChamber.TRIAL_SPAWNER_HARDNESS;
-            float baseDelta = player.getBlockBreakingSpeed(state) / hardness / (isValidTool(player) ? 5.0F : 100.0F);
+    private void modifyBreakingDelta(BlockState state, Player player, BlockGetter world, BlockPos pos, CallbackInfoReturnable<Float> cir) {
+        if (state.is(Blocks.VAULT) || state.is(Blocks.TRIAL_SPAWNER)) {
+            float hardness = state.is(Blocks.VAULT) ? TrialChamber.VAULT_HARDNESS : TrialChamber.TRIAL_SPAWNER_HARDNESS;
+            float baseDelta = player.getDestroySpeed(state) / hardness / (isValidTool(player) ? 5.0F : 100.0F);
             cir.setReturnValue(baseDelta);
         }
     }
 
-    private boolean isValidTool(PlayerEntity player) {
-        ItemStack heldItem = player.getMainHandStack();
+    private boolean isValidTool(Player player) {
+        ItemStack heldItem = player.getMainHandItem();
         return TrialChamber.isValidPickaxe(heldItem);
     }
 }
