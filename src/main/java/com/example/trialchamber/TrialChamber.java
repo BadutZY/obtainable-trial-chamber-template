@@ -4,6 +4,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ToolComponent;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -177,16 +179,36 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
     }
 
     /**
-     * Mengecek apakah ItemStack adalah pickaxe yang valid (vanilla atau dari mod)
-     * Menggunakan ItemTags.PICKAXES untuk mendeteksi semua pickaxe termasuk dari mod
+     * Memeriksa apakah ItemStack adalah pickaxe yang valid.
+     * Method ini mendukung pickaxe vanilla dan pickaxe dari mod lain.
+     * Kompatibel dengan Minecraft 1.21.5 yang menggunakan Data Components.
+     *
+     * @param itemStack ItemStack yang akan diperiksa
+     * @return true jika item adalah pickaxe yang valid
      */
     public static boolean isValidPickaxe(ItemStack itemStack) {
-        // Cek apakah item memiliki tag pickaxe (mendukung pickaxe dari mod)
+        if (itemStack.isEmpty()) {
+            return false;
+        }
+
+        // Method 1: Cek menggunakan item tag (cara paling kompatibel dengan mod lain)
+        // Tag #minecraft:pickaxes digunakan oleh vanilla dan mod lain
         if (itemStack.isIn(ItemTags.PICKAXES)) {
             return true;
         }
 
-        // Fallback: cek vanilla pickaxe secara manual sebagai backup
+        // Method 2: Cek menggunakan Tool Component (1.21.5+ data component system)
+        // Pickaxe memiliki tool component dengan mining speed > 0
+        ToolComponent toolComponent = itemStack.get(DataComponentTypes.TOOL);
+        if (toolComponent != null) {
+            // Cek apakah item memiliki mining speed untuk pickaxe-mineable blocks
+            // Jika default mining speed > 1.0, kemungkinan besar ini adalah pickaxe
+            if (toolComponent.defaultMiningSpeed() > 1.0f) {
+                return true;
+            }
+        }
+
+        // Method 3: Fallback untuk pickaxe vanilla (untuk kompatibilitas penuh)
         return itemStack.isOf(Items.WOODEN_PICKAXE) ||
                 itemStack.isOf(Items.STONE_PICKAXE) ||
                 itemStack.isOf(Items.IRON_PICKAXE) ||
