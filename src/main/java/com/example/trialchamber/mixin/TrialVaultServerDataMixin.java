@@ -56,7 +56,7 @@ public class TrialVaultServerDataMixin implements TrialVaultServerDataAccess {
     public void addPlayerCooldown(PlayerEntity player, CallbackInfo ci) {
         // Set cooldown berdasarkan konfigurasi
         long cooldownTicks = CONFIG.getCooldownTicks();
-        long cooldownEndTime = player.getWorld().getTime() + cooldownTicks;
+        long cooldownEndTime = player.getEntityWorld().getTime() + cooldownTicks;
         trialrestock$playerCooldowns.put(player.getUuid(), cooldownEndTime);
     }
 }
