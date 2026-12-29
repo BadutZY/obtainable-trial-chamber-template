@@ -10,7 +10,7 @@
     "#": "minecraft:copper_ingot",
     "B": "minecraft:copper_block",
     "S": "minecraft:trial_key",
-    "C": "minecraft:chain"
+    "C": "#minecraft:chains"
   },
   "result": {
     "id": "minecraft:trial_spawner",
