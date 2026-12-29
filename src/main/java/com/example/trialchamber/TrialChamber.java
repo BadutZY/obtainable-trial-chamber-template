@@ -181,7 +181,7 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
     /**
      * Memeriksa apakah ItemStack adalah pickaxe yang valid.
      * Method ini mendukung pickaxe vanilla dan pickaxe dari mod lain.
-     * Kompatibel dengan Minecraft 26.1 yang menggunakan Data Components.
+     * Kompatibel dengan Minecraft 26.4 yang menggunakan Data Components.
      *
      * @param itemStack ItemStack yang akan diperiksa
      * @return true jika item adalah pickaxe yang valid

@@ -33,7 +33,7 @@ loom {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	// Minecraft 26.1 is unobfuscated: no mappings line, and no "mod" prefixed configurations.
+	// Minecraft 26.x is unobfuscated: no mappings line, and no "mod" prefixed configurations.
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
