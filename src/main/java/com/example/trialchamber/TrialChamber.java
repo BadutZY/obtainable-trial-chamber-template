@@ -167,7 +167,7 @@ public class TrialChamber implements ModInitializer, ClientModInitializer {
     }
 
     private void dropItem(World world, BlockPos pos, ItemStack itemStack) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ItemEntity itemEntity = new ItemEntity(world,
                     pos.getX() + 0.5,
                     pos.getY() + 0.5,
